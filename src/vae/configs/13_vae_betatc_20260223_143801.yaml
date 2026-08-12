@@ -1,0 +1,87 @@
+data:
+  frames_root: /data/monath/frames_faces
+  label_filter: [pain, ekel]
+  batch_size: 16
+  num_workers: 4
+  img_size: 128
+  limit_frames: true
+  fps: 25
+  t_start: 1.5
+  t_end: 8.5
+  stride: 5
+  select_frame_at_sec: null
+  frames_per_video: null
+
+model:
+  architecture: betatc_vae
+  in_channels: 3
+  latent_dim: 256
+  hidden_dims: [32, 32, 32, 32, 32]
+  alpha: 1.0
+  beta: 2.0
+  gamma: 1.0
+
+training:
+  device: cuda
+  seed: 42
+  lr: 1e-4
+  epochs: 50
+  anneal_epochs: 10
+  resume: false
+  resume_from: last
+  observed_stop_epoch: 21
+
+triplet:
+  use_triplet: false
+  mode: none
+  pairing: same_person
+  weight: 0.0
+  margin: 0.2
+  with_grad_for_pos_neg: false
+  frames_per_video: null
+
+early_stopping:
+  patience: 10
+  threshold: 1e-4
+  mode: min
+
+logging:
+  out_dir: /data/monath/output/vae/vae_model
+  model_number: "13"
+  run_name: "13_vae_betatc_20260223_143801"
+  notes: "no triplet, 1.5s-8.5s, stride 5"
+
+evaluation:
+  out_dir: /data/monath/output/vae/vae_eval
+
+  reconstruction:
+    ckpt_path: /data/monath/output/vae/vae_model/13_vae_betatc_20260223_143801/vae_best.pt
+    split: val
+    batch_size: 64
+    num_workers: 4
+    n_batches: 16
+    save_examples: 10
+    split_name: eval
+
+  encoder:
+    ckpt_path: /data/monath/output/vae/vae_model/13_vae_betatc_20260223_143801/vae_best.pt
+    split: val
+    batch_size: 64
+    num_workers: 4
+    max_images: 50000
+    sample_pairs: 50000
+    seed: 42
+    debug: true
+    temporal_aligned: false
+
+  linear_probe:
+    ckpt_path: /data/monath/output/vae/vae_model/13_vae_betatc_20260223_143801/vae_best.pt
+    batch_size: 16
+    num_workers: 4
+    epochs: 20
+    lr: 1e-3
+    patience: 5
+    l2_norm: false
+    train_level: video
+    seed: 42
+    log_every: 5

@@ -1,0 +1,64 @@
+# vae 3, change model number!
+
+data:
+  mu_root: data/mu_sequences/vae_model_03_175frames_mu
+  frames_root: data/frames_faces
+  batch_size: 16
+  num_workers: 4
+  img_size: 128
+  frames_per_video: 175
+  fps: 25
+  t_start: 1.5
+  t_end: 8.5
+
+vae:
+  checkpoint_path: /home/monath/ma-carlotta-monath/data/output/vae/vae_model/vae_betatc_20260125_180156/vae_epoch_5.pt
+  img_size: 128
+  latent_dim: 256
+  in_channels: 3
+  hidden_dims: [32, 32, 32, 32, 32]
+  alpha: 1.0
+  beta: 2.0
+  gamma: 1.0
+  model_name: vae_model_03
+
+model:
+  input_dim: 256
+  d_model: 256
+  nhead: 4
+  num_layers: 2
+  dim_feedforward: 512
+  dropout: 0.1
+  max_len: 175
+  qkv_bias: false
+  num_classes: 2
+  pooling: attention
+  head_layers: linear
+  feature_type: mu
+
+training:
+  epochs: 30
+  lr: 2e-5
+  weight_decay: 0.01
+  device: cuda
+  seed: 42
+
+scheduler:
+  mode: max
+  factor: 0.5
+  patience: 2
+  min_lr: 1e-6
+
+early_stopping:
+  patience: 5
+  threshold: 0.0005
+  mode: max
+
+logging:
+  out_dir: /data/monath/output/transformer/transformer_model/frozen
+  model_number: 23
+
+experiment:
+  name: None
+  encoder_state: frozen
+  unfrozen_layers: null
